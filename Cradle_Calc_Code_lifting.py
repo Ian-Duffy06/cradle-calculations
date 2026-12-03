@@ -163,7 +163,7 @@ elif CASE == "normal":
         raise ValueError("DISTRIBUTION must be 'one' or 'two'")
 else:
     raise ValueError('CASE must be "point" or "normal"')
-vert_dist = vert_dist + [(w_self, 0.0, L_beam)]   # self-weight acts DOWN only
+vert_dist = vert_dist + [(load_beam['w'], 0.0, L_beam)]   # self-weight acts DOWN only
 
 if LIFTING:     # uses the same same load as CASE, but it is scaled by the Dynamic Factor (DF)
     vert_pts   = [(P*DF, x) for P, x in vert_pts]
@@ -279,6 +279,7 @@ for name, tau in {"Web (side walls)":    stress_shear_vert  + stress_torsion,
     print(f"   Tresca    = {tresca:.0f} psi  |  FS = {Fy/tresca:.2f}")
     print(f"   Von Mises = {von_mises:.0f} psi  |  FS = {Fy/von_mises:.2f}")
     print("-" * (len(header) - 1))
+
 # %%
 #-------------------------Tipping + Slipping Calculations-------------------------
 
@@ -353,7 +354,7 @@ for lean in lean_force:
 if LIFTING:
     # ---- Inputs ----
     straps_z = [5.0, 83.5]          # in, strap centres along the cradle (change depending on true location)
-    x_load_tube = d_tube + Tube[1]/2                  # in, load-beam centre from the cradle centreline
+    x_load_tube = d_tube + load_beam['b']/2                  # in, load-beam centre from the cradle centreline
     x_side_tube = 13.0                 # in, side-tube centre from the cradle centreline
     L_tie_beam = 28.0                 # in, tie beam length (-14 to +14)
 
@@ -373,7 +374,7 @@ if LIFTING:
     # ---- Load-beam reactions into the ties ----
     if DISTRIBUTION == "one":
         R_loaded_right = R_vert                                                     # beam carrying the TBM
-        R_loaded_left, *_ = solve_beam([], [(w_self*DF, 0.0, L_beam)], I_x)         # other beam, self-weight only
+        R_loaded_left, *_ = solve_beam([], [(load_beam['w']*DF, 0.0, L_beam)], I_x)         # other beam, self-weight only
     elif DISTRIBUTION == "two":
         R_loaded_right = R_vert                                                   # right side beam carrying the TBM
         R_loaded_left = R_vert                                                    # left side beam carrying the TBM
@@ -391,7 +392,7 @@ if LIFTING:
                   "left":  [r["R"][0] for r in tie_res]}
 
     # ---- Side tubes: supported by the straps, loaded by the ties ----
-    w_members = 2*L_beam*w_self + 4*L_tie_beam*tie_sec["w"] + 2*L_beam*side_sec["w"]
+    w_members = 2*L_beam*load_beam['w'] + 4*L_tie_beam*tie_sec["w"] + 2*L_beam*side_sec["w"]
     w_rest    = max(w_cradle_lb - w_members, 0.0)                         # ribs, guide tubes, etc.
     q_side    = (side_sec["w"] + w_rest/(2*L_beam))*DF
     side_res  = {k: solve_general(straps_z, L_beam, list(zip(v, ties)), [(q_side, 0.0, L_beam)],
