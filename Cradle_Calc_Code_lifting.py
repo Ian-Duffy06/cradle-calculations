@@ -353,7 +353,7 @@ for lean in lean_force:
 #   straps    : strap_F
 if LIFTING:
     # ---- Inputs ----
-    straps_z = [5.0, 83.5]          # in, strap centres along the cradle (change depending on true location)
+    straps_z = [3.0, 85.5]          # in, strap centres along the cradle (change depending on true location)
     x_load_tube = d_tube + load_beam['b']/2                  # in, load-beam centre from the cradle centreline
     x_side_tube = 13.0                 # in, side-tube centre from the cradle centreline
     L_tie_beam = 28.0                 # in, tie beam length (-14 to +14)
